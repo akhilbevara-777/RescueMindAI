@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RescueMind AI — Emergency Intelligence Platform</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <!-- ============================================================
+         🔑 API KEY CONFIGURATION — EDIT THIS SECTION
+
+         Paste YOUR key into AI_API_KEY below. It auto-detects the type:
+           - OpenRouter keys start with:     (FREE — get one at https://openrouter.ai)
+           - Anthropic keys start with:        (PAID — only works via backend, not browser)
+
+         Get a free OpenRouter key:
+           1. Go to https://openrouter.ai
+           2. Sign up (Google/GitHub)
+           3. Go to "Keys" tab → "Create Key"
+           4. Copy it and paste below
+         ============================================================ -->
+  <script>
+    window.AI_API_KEY = "";
+
+    // Optional: change the free OpenRouter model used
+    window.OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct:free";
+
+    // ── Startup check — do not edit below this line ──────────
+    (function () {
+      const key = (window.AI_API_KEY || "").trim();
+      const isEmpty = !key || key === "PASTE-YOUR-KEY-HERE";
+
+      if (isEmpty) {
+        console.warn(
+          "%c[RescueMind AI] No API key set!",
+          "color:#ff4757;font-weight:bold;font-size:14px",
+          "\nOpen frontend/index.html and replace window.AI_API_KEY with your real key.\nGet a free key at https://openrouter.ai"
+        );
+        window.OPENROUTER_API_KEY = "";
+        window.ANTHROPIC_API_KEY = "";
+      } else if (key.startsWith("sk-or-")) {
+        window.OPENROUTER_API_KEY = key;
+        window.ANTHROPIC_API_KEY = "";
+        console.log("%c[RescueMind AI] Using OpenRouter (free tier) — model: " + window.OPENROUTER_MODEL, "color:#00d4ff;font-weight:bold");
+      } else if (key.startsWith("sk-ant-")) {
+        window.ANTHROPIC_API_KEY = key;
+        window.OPENROUTER_API_KEY = "";
+        console.warn(
+          "%c[RescueMind AI] Anthropic key detected.",
+          "color:#ffa502;font-weight:bold",
+          "\nNote: Anthropic API blocks direct browser requests (CORS). This will only work if you run the Spring Boot backend (cd backend && mvn spring-boot:run).\nFor a key that works directly in the browser, use a free OpenRouter key instead: https://openrouter.ai"
+        );
+      } else {
+        console.warn("[RescueMind AI] Unrecognized key format. Expected 'sk-or-...' (OpenRouter) or 'sk-ant-...' (Anthropic). Got:", key.slice(0, 8) + "...");
+        window.OPENROUTER_API_KEY = key; // try it anyway via OpenRouter
+        window.ANTHROPIC_API_KEY = "";
+      }
+    })();
+  </script>
+  <!-- ============================================================ -->
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>

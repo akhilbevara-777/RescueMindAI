@@ -1,0 +1,21 @@
+# ── Stage 1: Build ──────────────────────────────────────────
+FROM eclipse-temurin:21-jdk-alpine AS build
+WORKDIR /app
+COPY pom.xml .
+# Download dependencies first (cached layer)
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn dependency:go-offline -q 2>/dev/null || true
+COPY src ./src
+RUN mvn clean package -DskipTests -q
+
+# ── Stage 2: Runtime ────────────────────────────────────────
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+RUN addgroup -S rescuemind && adduser -S rescuemind -G rescuemind
+COPY --from=build /app/target/*.jar app.jar
+RUN chown rescuemind:rescuemind app.jar
+USER rescuemind
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+  CMD wget -qO- http://localhost:8080/api/dashboard || exit 1
+ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=${SPRING_PROFILE:prod}", "app.jar"]
